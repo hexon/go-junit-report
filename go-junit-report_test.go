@@ -1590,6 +1590,32 @@ var testCases = []TestCase{
 			},
 		},
 	},
+	{
+		name:       "34-pass-output-with-dashes.txt",
+		reportName: "34-report.xml",
+		report: &parser.Report{
+			Packages: []parser.Package{
+				{
+					Name:     "package/name",
+					Duration: 160 * time.Millisecond,
+					Time:     160,
+					Tests: []*parser.Test{
+						{
+							Name:     "TestDashes",
+							Duration: 60 * time.Millisecond,
+							Time:     60,
+							Result:   parser.PASS,
+							Output: []string{
+								`Query (-- name: CreateMake :execlastid`,
+								`----`,
+								`ends with a dash -`,
+							},
+						},
+					},
+				},
+			},
+		},
+	},
 }
 
 func TestParser(t *testing.T) {

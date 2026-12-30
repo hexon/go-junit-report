@@ -135,7 +135,7 @@ func JUnitReportXML(report *parser.Report, noXMLHeader bool, goVersion string, f
 					Contents: formatOutput(test.Output, stripANSIEscape),
 				}
 			case parser.PASS:
-				testCase.SystemOut = formatOutput(test.Output, stripANSIEscape)
+				testCase.SystemOut = escapeXMLComment(formatOutput(test.Output, stripANSIEscape))
 			}
 
 			ts.TestCases = append(ts.TestCases, testCase)
@@ -173,4 +173,13 @@ func formatOutput(lines []string, stripANSIEscape bool) string {
 		joined = stripansi.Strip(joined)
 	}
 	return joined
+}
+
+// escapeXMLComment makes s safe to use as the contents of an XML comment, which must not contain "--".
+// Without this, encoding/xml refuses to marshal the report if a passing test printed e.g. an SQL comment.
+func escapeXMLComment(s string) string {
+	for strings.Contains(s, "--") {
+		s = strings.ReplaceAll(s, "--", "- -")
+	}
+	return s
 }
